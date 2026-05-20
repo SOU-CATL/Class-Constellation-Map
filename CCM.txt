@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Honors 301 Connection Map</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM CDNs -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <!-- Babel standalone to compile JSX in the browser -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        /* Custom scrollbar styles */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #020617;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        /* Lock view inside the Google Sites iframe container nicely */
+        body {
+            background-color: #030712;
+            overflow-x: hidden;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased">
+   
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo } = React;
+
+        // ==========================================
+        // HAND-CRAFTED SVG ICONS FOR ZERO-DEPENDENCY LOADING
+        // ==========================================
+        const IconCompass = ({ className = "w-6 h-6" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className={className}>
+                <circle cx="12" cy="12" r="10" />
+                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+            </svg>
+        );
+
+        const IconGrid = ({ className = "w-6 h-6" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className={className}>
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="14" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+            </svg>
+        );
+
+        const IconUsers = ({ className = "w-6 h-6" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className={className}>
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+        );
+
+        const IconSearch = ({ className = "w-6 h-6" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className={className}>
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+        );
+
+        const IconSparkles = ({ className = "w-6 h-6" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className={className}>
+                <path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.32 11.32l.707-.707M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" />
+            </svg>
+        );
+
+        const IconEye = ({ className = "w-6 h-6" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className={className}>
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+            </svg>
+        );
+
+        const IconX = ({ className = "w-6 h-6" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className={className}>
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+        );
+
+        const IconUser = ({ className = "w-6 h-6" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className={className}>
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+            </svg>
+        );
+
+        const IconArrowRight = ({ className = "w-6 h-6" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className={className}>
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+            </svg>
+        );
+
+        const IconInfo = ({ className = "w-6 h-6" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className={className}>
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="16" x2="12" y2="12" />
+                <line x1="12" y1="8" x2="12.01" y2="8" />
+            </svg>
+        );
+
+        // ==========================================
+        // STUDENT DATA
+        // ==========================================
+        const studentData = [
+          {
+            id: "elena",
+            name: "Elena Vance",
+            major: "Emerging Media & Digital Arts (EMDA)",
+            background: "19-year-old traditional student.",
+            unseenPassion: "I am deeply invested in the preservation of local folklore. I spend my weekends recording oral histories from elders in the Applegate Valley.",
+            vision: "I imagine myself using augmented reality (AR) to create 'living museums' in rural towns, helping communities stay connected to their history by overlaying historical footage onto modern landscapes.",
+            passionIcon: "",
+            categories: [1, 5],
+            coordinates: { x: 280, y: 180 }
+          },
+          {
+            id: "marcus",
+            name: "Marcus Thorne",
+            major: "Communication / Digital Filmmaking",
+            background: "34-year-old veteran; non-traditional student.",
+            unseenPassion: "High-altitude gardening. There is a specific kind of patience required to grow food in the mountains that translates into how I handle long film edits.",
+            vision: "I want to produce documentaries for veteran outreach programs, addressing the isolation of post-service life by telling stories that bridge the gap between civilian and military experiences.",
+            passionIcon: "",
+            categories: [2, 6],
+            coordinates: { x: 420, y: 150 }
+          },
+          {
+            id: "chloe",
+            name: "Chloe Nguyen",
+            major: "Art / Photography",
+            background: "Junior, transfer student from PCC.",
+            unseenPassion: "The ethics of slow fashion. I hand-mend all my clothes using visible mending techniques; it’s a protest against 'disposable' culture.",
+            vision: "I want to work with ethical brands to create visual campaigns that prioritize transparency over perfection, helping consumers understand the human labor behind their products.",
+            passionIcon: "",
+            categories: [4, 6],
+            coordinates: { x: 550, y: 180 }
+          },
+          {
+            id: "jax",
+            name: "Silas 'Jax' Jackson",
+            major: "Creative Writing & Film",
+            background: "21-year-old, active in the SOU Queer Resource Center.",
+            unseenPassion: "Competitive tabletop role-playing games. I care about the collaborative storytelling that happens when a group of people collectively imagines a world.",
+            vision: "I see myself as a narrative designer for indie games, focusing on neurodivergent representation and helping players navigate complex emotional landscapes through play.",
+            passionIcon: "",
+            categories: [4, 5],
+            coordinates: { x: 700, y: 220 }
+          },
+          {
+            id: "martha",
+            name: "Dr. Martha Gable",
+            major: "Art (Post-Baccalaureate)",
+            background: "62-year-old retired pediatrician; non-traditional student.",
+            unseenPassion: "The science of bird migration patterns in the Pacific Flyway.",
+            vision: "I’m learning digital illustration to create educational materials for children’s hospitals, using art to explain complex biological processes in a way that reduces anxiety for young patients.",
+            passionIcon: "",
+            categories: [2],
+            coordinates: { x: 800, y: 310 }
+          },
+          {
+            id: "leo",
+            name: "Leo Arreola",
+            major: "Business / Marketing (Graphic Design Minor)",
+            background: "First-generation college student; Senior.",
+            unseenPassion: "Organizing neighborhood soccer tournaments. It’s about building a sense of belonging for kids who feel like outsiders.",
+            vision: "I want to run a design agency that provides pro-bono branding for immigrant-owned small businesses, helping them compete in a digital-first economy.",
+            passionIcon: "",
+            categories: [4],
+            coordinates: { x: 830, y: 440 }
+          },
+          {
+            id: "sarah",
+            name: "Sarah Jenkins",
+            major: "Environmental Science & Policy (Visual Media Minor)",
+            background: "22-year-old outdoor enthusiast.",
+            unseenPassion: "Foraging for wild mushrooms. It’s taught me more about forest health and ecological interconnectedness than any textbook.",
+            vision: "I’ll be using drone cinematography and data visualization to track wildfire recovery in the Cascades, helping the public visualize the long-term effects of climate change.",
+            passionIcon: "",
+            categories: [2],
+            coordinates: { x: 800, y: 570 }
+          },
+          {
+            id: "toby",
+            name: "Toby Miller",
+            major: "Theatre (Lighting Design)",
+            background: "20-year-old sophomore.",
+            unseenPassion: "The 'lost art' of analog circuitry and repairing vintage synthesizers.",
+            vision: "I want to design immersive light installations for mental health retreats, using bio-responsive lighting to help people regulate their nervous systems.",
+            passionIcon: "",
+            categories: [3],
+            coordinates: { x: 720, y: 660 }
+          },
+          {
+            id: "amara",
+            name: "Amara Okafor",
+            major: "Psychology (Photography focus)",
+            background: "25-year-old international student.",
+            unseenPassion: "Intergenerational trauma healing through cooking. I care about how recipes act as vessels for cultural survival.",
+            vision: "I see myself as a therapeutic photographer, helping refugees process their journeys by documenting their new lives and reclaiming their personal narratives.",
+            passionIcon: "",
+            categories: [3],
+            coordinates: { x: 580, y: 720 }
+          },
+          {
+            id: "riley",
+            name: "Riley Scott",
+            major: "EMDA",
+            background: "19-year-old; self-taught coder.",
+            unseenPassion: "Accessibility in public spaces. I spend a lot of time mapping out which trails in Lithia Park are actually wheelchair accessible.",
+            vision: "I want to develop UI/UX interfaces specifically designed for people with motor impairments, addressing the 'digital divide' that keeps technology from being truly universal.",
+            passionIcon: "",
+            categories: [4, 5],
+            coordinates: { x: 440, y: 740 }
+          },
+          {
+            id: "dutch",
+            name: "David 'Dutch' VanZandt",
+            major: "History (Digital Archives focus)",
+            background: "45-year-old former carpenter; non-traditional student.",
+            unseenPassion: "Restoring antique hand tools. I believe there is dignity in manual labor that we are losing in the digital age.",
+            vision: "I want to digitize rural archives for small Oregon timber towns, helping them preserve their identity as the industry shifts.",
+            passionIcon: "",
+            categories: [1, 6],
+            coordinates: { x: 300, y: 710 }
+          },
+          {
+            id: "maya",
+            name: "Maya Lin-Sato",
+            major: "Art History & Studio Art",
+            background: "21-year-old; Honors College student.",
+            unseenPassion: "The philosophy of 'Wabi-sabi'—finding beauty in the broken and the imperfect. I fix cracked ceramics with gold resin in my dorm.",
+            vision: "I hope to work in museum curation, specifically focusing on repatriating indigenous artifacts and helping tribes tell their own stories through modern media.",
+            passionIcon: "",
+            categories: [1, 6],
+            coordinates: { x: 190, y: 650 }
+          },
+          {
+            id: "gabe",
+            name: "Gabe Rivera",
+            major: "Music / Sound Design",
+            background: "23-year-old; transfer from Rogue Community College.",
+            unseenPassion: "Urban 'soundwalking.' I record the sounds of the city—crosswalk beeps, distant traffic, conversations—to understand the rhythm of a place.",
+            vision: "I want to design soundscapes for public transport hubs to reduce commuter stress and make the experience of the 'daily grind' more human and harmonious.",
+            passionIcon: "",
+            categories: [3],
+            coordinates: { x: 120, y: 550 }
+          },
+          {
+            id: "sophie",
+            name: "Sophie Chen",
+            major: "Education (Art concentration)",
+            background: "21-year-old; Student Government member.",
+            unseenPassion: "Animal rescue. I foster senior dogs that most people overlook because they’re 'too much work.'",
+            vision: "I want to be an art teacher in underfunded rural schools, using digital tools to show kids that their geographic location doesn't limit their creative reach.",
+            passionIcon: "",
+            categories: [4],
+            coordinates: { x: 110, y: 410 }
+          },
+          {
+            id: "jackson",
+            name: "Jackson Pryce",
+            major: "Outdoor Adventure Leadership (Media Minor)",
+            background: "26-year-old; former wildland firefighter.",
+            unseenPassion: "The psychology of fear. I’m fascinated by why we push ourselves into dangerous situations and what we learn on the other side.",
+            vision: "I want to create safety-focused media for the outdoor industry, helping to reduce fatalities in extreme sports through better visual education and risk-assessment storytelling.",
+            passionIcon: "",
+            categories: [2],
+            coordinates: { x: 130, y: 280 }
+          },
+          {
+            id: "nina",
+            name: "Nina Petrov",
+            major: "EMDA (Animation focus)",
+            background: "20-year-old; first-generation American.",
+            unseenPassion: "Chess. I love the clinical, cold logic of it—it’s the perfect break from the fluid creativity of animation.",
+            vision: "I want to create educational animations that simplify complex economic concepts for the general public, addressing the lack of financial literacy in marginalized communities.",
+            passionIcon: "",
+            categories: [4, 5],
+            coordinates: { x: 210, y: 190 }
+          },
+          {
+            id: "caleb",
+            name: "Caleb Thorne",
+            major: "Sociology (Film Minor)",
+            background: "22-year-old; community organizer.",
+            unseenPassion: "Prison reform. I correspond with pen pals who are currently incarcerated to ensure they have a connection to the outside world.",
+            vision: "I’ll be making short-form social media content that humanizes the incarcerated population, aiming to change public policy through empathetic storytelling.",
+            passionIcon: "",
+            categories: [4],
+            coordinates: { x: 330, y: 260 }
+          },
+          {
+            id: "em",
+            name: "Emily 'Em' Dawson",
+            major: "Gender, Sexuality, and Women's Studies (Art focus)",
+            background: "31-year-old mother of two; non-traditional student.",
+            unseenPassion: "The 'mental load' of motherhood. I track the invisible tasks I do every day as a way of quantifying labor that society ignores.",
+            vision: "I want to create conceptual art installations that highlight the unpaid labor of caregivers, helping to push for better family-leave policies and social support systems.",
+            passionIcon: "",
+            categories: [4, 6],
+            coordinates: { x: 490, y: 250 }
+          },
+          {
+            id: "luis",
+            name: "Luis Mendez",
+            major: "Computer Science (Digital Art Minor)",
+            background: "20-year-old; Junior.",
+            unseenPassion: "Astronomy. I spend my nights at the Schneider Children’s Observatory just looking at things that are millions of years old. It keeps my ego in check.",
+            vision: "I want to build open-source creative tools for artists, ensuring that high-level digital creation isn’t locked behind expensive subscription paywalls.",
+            passionIcon: "",
+            categories: [5],
+            coordinates: { x: 610, y: 280 }
+          },
+          {
+            id: "hannah",
+            name: "Hannah Bloom",
+            major: "Art (Printmaking)",
+            background: "22-year-old; Senior.",
+            unseenPassion: "Seed saving. I keep a library of heirloom seeds because I’m worried about the loss of biodiversity in our food systems.",
+            vision: "I want to create large-scale public murals using sustainable, plant-based pigments, helping urban communities feel a physical connection to the earth.",
+            passionIcon: "",
+            categories: [2, 6],
+            coordinates: { x: 670, y: 380 }
+          },
+          {
+            id: "oliver",
+            name: "Oliver West",
+            major: "Communication (Journalism focus)",
+            background: "24-year-old; returning student after a gap year.",
+            unseenPassion: "Amateur radio (Ham radio). There’s something magical about catching a signal from halfway around the world through the air.",
+            vision: "I want to work in crisis communication, using visual media and localized broadcasting to help communities stay informed and safe during natural disasters.",
+            passionIcon: "",
+            categories: [1],
+            coordinates: { x: 690, y: 520 }
+          },
+          {
+            id: "sofia",
+            name: "Sofia Rossi",
+            major: "EMDA / Business",
+            background: "19-year-old; entrepreneur.",
+            unseenPassion: "Mindfulness and meditation. I’ve practiced every morning for five years; it’s the only way I stay sane in a 24/7 digital world.",
+            vision: "I want to develop 'slow-tech' apps that encourage people to put their phones down and engage with their physical environment, addressing the epidemic of digital burnout.",
+            passionIcon: "",
+            categories: [3],
+            coordinates: { x: 630, y: 620 }
+          },
+          {
+            id: "bo",
+            name: "Benji 'Bo' Brooks",
+            major: "Theatre (Sound Design)",
+            background: "21-year-old; works at a local coffee shop.",
+            unseenPassion: "Skateboarding culture. I care about the way skaters reclaim 'ugly' urban architecture and turn it into a playground.",
+            vision: "I want to design acoustic treatments for public parks that allow for skateparks and quiet zones to coexist, helping cities become more multi-functional and inclusive.",
+            passionIcon: "",
+            categories: [3],
+            coordinates: { x: 480, y: 640 }
+          },
+          {
+            id: "aris",
+            name: "Dr. Aris Thorne",
+            major: "Digital Media (Auditing)",
+            background: "74-year-old retired architect; non-traditional student.",
+            unseenPassion: "Pencil sketching. Even with all the software today, I believe the hand-eye connection is where the soul of design lives.",
+            vision: "I’m helping a group of students develop a 3D-modeling project to reconstruct lost historical buildings in Medford, helping the younger generation appreciate the 'bones' of their city.",
+            passionIcon: "",
+            categories: [1, 6],
+            coordinates: { x: 360, y: 600 }
+          }
+        ];
+
+        // ==========================================
+        // CATEGORY HUBS DATA
+        // ==========================================
+        const categoriesData = [
+          {
+            id: 1,
+            name: "Storytellers & Archivists",
+            description: "Preserving local history, oral folklore, cultural memory, and amplifying humanizing narratives.",
+            icon: "",
+            color: "from-amber-400 to-orange-500",
+            textColor: "text-amber-300",
+            coordinates: { x: 310, y: 390 }
+          },
+          {
+            id: 2,
+            name: "Ecology & Rewilding",
+            description: "Deep connection to nature, environmental stewardship, and using digital tools to track ecological health.",
+            icon: "",
+            color: "from-emerald-400 to-teal-500",
+            textColor: "text-emerald-300",
+            coordinates: { x: 570, y: 360 }
+          },
+          {
+            id: 3,
+            name: "Wellness & Healing",
+            description: "Using creativity to address mental health, heal trauma, and foster mindfulness in a fast digital world.",
+            icon: "",
+            color: "from-sky-400 to-indigo-500",
+            textColor: "text-sky-300",
+            coordinates: { x: 550, y: 550 }
+          },
+          {
+            id: 4,
+            name: "Creative Activism",
+            description: "Disrupting systems, promoting accessibility, ethical practices, and humanizing marginalized populations.",
+            icon: "",
+            color: "from-rose-400 to-red-500",
+            textColor: "text-rose-300",
+            coordinates: { x: 420, y: 300 }
+          },
+          {
+            id: 5,
+            name: "Future Tech Innovators",
+            description: "New media, narrative design for games, open-source creation tools, and beautiful digital logic.",
+            icon: "",
+            color: "from-violet-400 to-fuchsia-500",
+            textColor: "text-violet-300",
+            coordinates: { x: 430, y: 460 }
+          },
+          {
+            id: 6,
+            name: "Dignity of Making",
+            description: "Honoring the physical/analog world, visible mending, organic pigments, and raw human handcraft.",
+            icon: "",
+            color: "from-orange-500 to-amber-700",
+            textColor: "text-orange-300",
+            coordinates: { x: 330, y: 530 }
+          }
+        ];
+
+        // ==========================================
+        // HELPER TO REMOVE STUDENT LAST NAME
+        // Preserves titles (e.g. Dr.) and nicknames (e.g. 'Jax')
+        // ==========================================
+        const getFirstNameOnly = (fullName) => {
+          if (!fullName) return "";
+          const parts = fullName.trim().split(' ');
+          if (parts.length <= 1) return fullName;
+          return parts.slice(0, -1).join(' ');
+        };
+
+        function App() {
+          const [activeTab, setActiveTab] = useState('constellation');
+          const [selectedStudent, setSelectedStudent] = useState(null);
+          const [hoveredStudent, setHoveredStudent] = useState(null);
+          const [hoveredCategory, setHoveredCategory] = useState(null);
+          const [searchQuery, setSearchQuery] = useState('');
+          const [selectedCategoryFilter, setSelectedCategoryFilter] = useState(null);
+          const [showWelcomeModal, setShowWelcomeModal] = useState(true);
+
+          const filteredStudents = useMemo(() => {
+            return studentData.filter(student => {
+              const nameWithoutLast = getFirstNameOnly(student.name);
+              const matchesSearch = nameWithoutLast.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                    student.major.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                    student.unseenPassion.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                    student.vision.toLowerCase().includes(searchQuery.toLowerCase());
+             
+              const matchesCategory = selectedCategoryFilter ? student.categories.includes(selectedCategoryFilter) : true;
+             
+              return matchesSearch && matchesCategory;
+            });
+          }, [searchQuery, selectedCategoryFilter]);
+
+          const isStudentHighlighted = (studentId) => {
+            if (hoveredStudent === studentId) return true;
+            if (selectedStudent && selectedStudent.id === studentId) return true;
+            if (hoveredCategory) {
+              const student = studentData.find(s => s.id === studentId);
+              return student && student.categories.includes(hoveredCategory);
+            }
+            return false;
+          };
+
+          const isLineHighlighted = (student, categoryId) => {
+            if (hoveredCategory === categoryId) return student.categories.includes(categoryId);
+            if (hoveredStudent === student.id) return student.categories.includes(categoryId);
+            if (selectedStudent && selectedStudent.id === student.id) return student.categories.includes(categoryId);
+            return false;
+          };
+
+          return (
+            <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-amber-500/30 selection:text-amber-200">
+             
+              {/* HEADER */}
+              <header className="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur sticky top-0 z-40 px-6 py-4">
+                <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-gradient-to-tr from-amber-500 to-rose-500 rounded-xl shadow-lg">
+                      <IconCompass className="w-6 h-6 text-slate-950" />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="px-2 py-0.5 text-xs font-semibold bg-amber-500/10 text-amber-400 rounded-full border border-amber-500/20">Honors 301</span>
+                        <span className="text-xs text-slate-400">Fall 2025</span>
+                      </div>
+                      <h1 className="text-xl font-bold tracking-tight text-white mt-0.5">Connection Map: Our Class Constellation</h1>
+                    </div>
+                  </div>
+
+                  {/* Nav Controls */}
+                  <div className="flex bg-slate-950/80 p-1 rounded-xl border border-slate-800/80">
+                    <button
+                      onClick={() => { setActiveTab('constellation'); setSelectedCategoryFilter(null); }}
+                      className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                        activeTab === 'constellation'
+                          ? 'bg-amber-500 text-slate-950 shadow-md font-semibold'
+                          : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                      }`}
+                    >
+                      <IconCompass className="w-4 h-4" />
+                      Constellation Map
+                    </button>
+                    <button
+                      onClick={() => { setActiveTab('categories'); setSelectedCategoryFilter(null); }}
+                      className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                        activeTab === 'categories'
+                          ? 'bg-amber-500 text-slate-950 shadow-md font-semibold'
+                          : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                      }`}
+                    >
+                      <IconGrid className="w-4 h-4" />
+                      Category Hubs
+                    </button>
+                    <button
+                      onClick={() => { setActiveTab('directory'); setSelectedCategoryFilter(null); }}
+                      className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                        activeTab === 'directory'
+                          ? 'bg-amber-500 text-slate-950 shadow-md font-semibold'
+                          : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                      }`}
+                    >
+                      <IconUsers className="w-4 h-4" />
+                      Class Directory
+                    </button>
+                  </div>
+                </div>
+              </header>
+
+              {/* MAIN CONTENT WORKSPACE */}
+              <main className="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+               
+                {/* Left Side Filter Widgets */}
+                <section className="lg:col-span-3 flex flex-col gap-6">
+                 
+                  {/* Class Insights */}
+                  <div className="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-5 backdrop-blur-sm">
+                    <h2 className="text-sm font-semibold tracking-wider text-slate-400 uppercase flex items-center gap-2">
+                      <IconSparkles className="w-4 h-4 text-amber-400" />
+                      Class Insights
+                    </h2>
+                    <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+                      Based on our Honors 301 forum responses, this sociogram maps 24 student nodes across 6 interconnected visual themes.
+                    </p>
+
+                    <div className="grid grid-cols-2 gap-3 mt-4">
+                      <div className="bg-slate-900/80 rounded-xl p-3 border border-slate-800/50">
+                        <span className="text-2xl font-bold text-white block">24</span>
+                        <span className="text-[10px] text-slate-400 uppercase tracking-wider block">Students</span>
+                      </div>
+                      <div className="bg-slate-900/80 rounded-xl p-3 border border-slate-800/50">
+                        <span className="text-2xl font-bold text-amber-400 block">6</span>
+                        <span className="text-[10px] text-slate-400 uppercase tracking-wider block">Core Hubs</span>
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={() => setShowWelcomeModal(true)}
+                      className="mt-4 w-full flex items-center justify-center gap-2 py-2 px-3 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 rounded-xl transition border border-amber-500/10"
+                    >
+                      <IconInfo className="w-3.5 h-3.5" />
+                      How to Read the Map
+                    </button>
+                  </div>
+
+                  {/* Interaction Legend */}
+                  <div className="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-5 backdrop-blur-sm">
+                    <h3 className="text-sm font-semibold text-white mb-3">Connection Hubs</h3>
+                    <div className="flex flex-col gap-2">
+                      {categoriesData.map(cat => {
+                        const isSelected = selectedCategoryFilter === cat.id;
+                        const isHovered = hoveredCategory === cat.id;
+                        return (
+                          <button
+                            key={cat.id}
+                            onClick={() => {
+                              setSelectedCategoryFilter(isSelected ? null : cat.id);
+                            }}
+                            onMouseEnter={() => setHoveredCategory(cat.id)}
+                            onMouseLeave={() => setHoveredCategory(null)}
+                            className={`text-left p-2.5 rounded-xl border transition-all duration-300 flex items-center gap-3 relative overflow-hidden group ${
+                              isSelected
+                                ? 'bg-slate-900 border-amber-500/50 shadow-inner'
+                                : isHovered
+                                ? 'bg-slate-900/80 border-slate-700'
+                                : 'bg-slate-900/20 border-slate-800/60'
+                            }`}
+                          >
+                            <div className={`absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${cat.color}`} />
+                           
+                            <span className="text-xl pl-1">{cat.icon}</span>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center justify-between">
+                                <span className="text-xs font-semibold text-white group-hover:text-amber-300 transition-colors truncate">
+                                  {cat.name}
+                                </span>
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-mono">
+                                  {studentData.filter(s => s.categories.includes(cat.id)).length}
+                                </span>
+                              </div>
+                              <span className="text-[10px] text-slate-400 block truncate leading-normal">
+                                {cat.description}
+                              </span>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {selectedCategoryFilter && (
+                      <button
+                        onClick={() => setSelectedCategoryFilter(null)}
+                        className="mt-3 w-full py-1.5 text-xs bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 rounded-lg border border-rose-500/20 transition"
+                      >
+                        Clear Category Filter
+                      </button>
+                    )}
+                  </div>
+                </section>
+
+                {/* Center Main Map / Canvas Section */}
+                <section className="lg:col-span-6 flex flex-col gap-4 min-h-[500px]">
+                 
+                  {/* Search and Metadata Info */}
+                  <div className="bg-slate-900/30 border border-slate-800/80 rounded-2xl p-4 flex flex-col sm:flex-row gap-3 items-center justify-between backdrop-blur-sm">
+                    <div className="relative w-full sm:max-w-xs">
+                      <IconSearch className="absolute left-3 top-2.5 w-4 h-4 text-slate-500" />
+                      <input
+                        type="text"
+                        placeholder="Search by student, major, or passion..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="w-full bg-slate-950/80 border border-slate-800 rounded-xl py-2 pl-9 pr-4 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 transition-all"
+                      />
+                      {searchQuery && (
+                        <button
+                          onClick={() => setSearchQuery('')}
+                          className="absolute right-3 top-2.5 text-slate-500 hover:text-white"
+                        >
+                          <IconX className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2 text-xs text-slate-400">
+                      <span>Showing <strong>{filteredStudents.length}</strong> members</span>
+                    </div>
+                  </div>
+
+                  {/* Tab Contents: Constellation */}
+                  {activeTab === 'constellation' && (
+                    <div className="bg-slate-900/20 border border-slate-800/80 rounded-2xl p-2 md:p-4 backdrop-blur-sm relative overflow-hidden flex flex-col justify-center items-center">
+                     
+                      <div className="absolute top-4 left-4 z-10 bg-slate-950/90 px-3 py-2 rounded-xl border border-slate-800/80 text-[11px] text-slate-300 pointer-events-none shadow-xl max-w-xs">
+                        <span className="font-semibold text-amber-400 block mb-0.5"> Class Constellation Map</span>
+                        Hover or click stars/hubs to trace their alignments.
+                      </div>
+
+                      <div className="w-full overflow-x-auto overflow-y-hidden select-none">
+                        <svg
+                          viewBox="0 0 950 820"
+                          className="w-full min-w-[700px] h-auto transition-all duration-500"
+                          style={{ background: 'radial-gradient(circle at center, #090d1a 0%, #020617 100%)' }}
+                        >
+                          <defs>
+                            <filter id="glow-light" x="-20%" y="-20%" width="140%" height="140%">
+                              <feGaussianBlur stdDeviation="3" result="blur" />
+                              <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                            </filter>
+                            <filter id="glow-heavy" x="-50%" y="-50%" width="200%" height="200%">
+                              <feGaussianBlur stdDeviation="8" result="blur" />
+                              <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                            </filter>
+                           
+                            {categoriesData.map(cat => (
+                              <radialGradient key={cat.id} id={`grad-hub-${cat.id}`}>
+                                <stop offset="0%" stopColor="#fff" stopOpacity="0.9" />
+                                <stop offset="40%" stopColor={cat.id === 1 ? '#fbbf24' : cat.id === 2 ? '#34d399' : cat.id === 3 ? '#38bdf8' : cat.id === 4 ? '#fb7185' : cat.id === 5 ? '#a78bfa' : '#f97316'} stopOpacity="0.8" />
+                                <stop offset="100%" stopColor="#090d1a" stopOpacity="0" />
+                              </radialGradient>
+                            ))}
+                          </defs>
+
+                          {/* Connection Lines */}
+                          {studentData.map(student => {
+                            const isFiltered = filteredStudents.some(s => s.id === student.id);
+                            if (!isFiltered) return null;
+
+                            return student.categories.map(catId => {
+                              const category = categoriesData.find(c => c.id === catId);
+                              if (!category) return null;
+
+                              const isHighlighted = isLineHighlighted(student, catId);
+                              const activeFilter = selectedCategoryFilter;
+                             
+                              let strokeOpacity = 0.12;
+                              let strokeWidth = 1.2;
+
+                              if (isHighlighted) {
+                                strokeOpacity = 0.85;
+                                strokeWidth = 2.5;
+                              } else if (hoveredStudent || hoveredCategory || selectedStudent) {
+                                strokeOpacity = 0.03;
+                              } else if (activeFilter) {
+                                strokeOpacity = activeFilter === catId ? 0.6 : 0.05;
+                                strokeWidth = activeFilter === catId ? 2 : 1;
+                              }
+
+                              return (
+                                <g key={`${student.id}-${catId}`}>
+                                  <line
+                                    x1={student.coordinates.x}
+                                    y1={student.coordinates.y}
+                                    x2={category.coordinates.x}
+                                    y2={category.coordinates.y}
+                                    stroke={catId === 1 ? '#fbbf24' : catId === 2 ? '#34d399' : catId === 3 ? '#38bdf8' : catId === 4 ? '#fb7185' : catId === 5 ? '#a78bfa' : '#f97316'}
+                                    strokeOpacity={strokeOpacity}
+                                    strokeWidth={strokeWidth}
+                                    className="transition-all duration-300"
+                                  />
+                                </g>
+                              );
+                            });
+                          })}
+
+                          {/* Hubs */}
+                          {categoriesData.map(cat => {
+                            const isHovered = hoveredCategory === cat.id;
+                            const isFiltered = selectedCategoryFilter === cat.id;
+                            const activeFilter = selectedCategoryFilter;
+
+                            const scale = isHovered || isFiltered ? 1.25 : 1.0;
+                            const opacity = activeFilter && !isFiltered && !isHovered ? 0.35 : 1.0;
+
+                            return (
+                              <g
+                                key={cat.id}
+                                transform={`translate(${cat.coordinates.x}, ${cat.coordinates.y}) scale(${scale})`}
+                                className="cursor-pointer transition-all duration-500"
+                                onMouseEnter={() => setHoveredCategory(cat.id)}
+                                onMouseLeave={() => setHoveredCategory(null)}
+                                onClick={() => setSelectedCategoryFilter(isFiltered ? null : cat.id)}
+                              >
+                                <circle
+                                  r="35"
+                                  fill={`url(#grad-hub-${cat.id})`}
+                                  opacity={(isHovered || isFiltered) ? 0.7 : 0.3}
+                                  className="transition-all duration-300"
+                                />
+                                <circle
+                                  r="22"
+                                  fill="none"
+                                  stroke={cat.id === 1 ? '#fbbf24' : cat.id === 2 ? '#34d399' : cat.id === 3 ? '#38bdf8' : cat.id === 4 ? '#fb7185' : cat.id === 5 ? '#a78bfa' : '#f97316'}
+                                  strokeWidth="1.5"
+                                  strokeDasharray="4 2"
+                                  opacity={opacity}
+                                />
+                                <circle r="16" className="fill-slate-900 stroke-slate-700" strokeWidth="2" />
+                                <text y="5" textAnchor="middle" className="select-none text-base">{cat.icon}</text>
+                                <text y="34" textAnchor="middle" className="text-[10px] font-bold tracking-wide fill-slate-200 uppercase" style={{ textShadow: '0px 2px 4px rgba(0,0,0,0.9)' }}>
+                                  {cat.name.split(' & ')[0]}
+                                </text>
+                              </g>
+                            );
+                          })}
+
+                          {/* Student Stars */}
+                          {studentData.map(student => {
+                            const isFiltered = filteredStudents.some(s => s.id === student.id);
+                            if (!isFiltered) return null;
+
+                            const isHighlighted = isStudentHighlighted(student.id);
+                            const isSelected = selectedStudent && selectedStudent.id === student.id;
+                            const scale = isSelected ? 1.4 : isHighlighted ? 1.25 : 0.95;
+                           
+                            const primaryCatId = student.categories[0];
+                            const nodeColor = primaryCatId === 1 ? '#fbbf24' : primaryCatId === 2 ? '#34d399' : primaryCatId === 3 ? '#38bdf8' : primaryCatId === 4 ? '#fb7185' : primaryCatId === 5 ? '#a78bfa' : '#f97316';
+
+                            return (
+                              <g
+                                key={student.id}
+                                transform={`translate(${student.coordinates.x}, ${student.coordinates.y}) scale(${scale})`}
+                                className="cursor-pointer transition-all duration-300"
+                                onMouseEnter={() => setHoveredStudent(student.id)}
+                                onMouseLeave={() => setHoveredStudent(null)}
+                                onClick={() => setSelectedStudent(student)}
+                              >
+                                {(isHighlighted || isSelected) && (
+                                  <circle r="22" fill={nodeColor} opacity="0.3" filter="url(#glow-heavy)" className="animate-pulse" />
+                                )}
+                                <circle
+                                  r="14"
+                                  fill="#020617"
+                                  stroke={isSelected ? '#ffffff' : isHighlighted ? nodeColor : '#334155'}
+                                  strokeWidth={isSelected ? '3' : isHighlighted ? '2' : '1.5'}
+                                />
+                                <text y="4" textAnchor="middle" className="text-xs select-none">{student.passionIcon}</text>
+                                <text y="24" textAnchor="middle" className={`text-[9px] font-medium tracking-normal ${isSelected ? 'fill-amber-300 font-bold' : isHighlighted ? 'fill-white' : 'fill-slate-400'}`} style={{ textShadow: '0px 1px 3px rgba(0,0,0,0.9)' }}>
+                                  {student.name.split(' ')[0]}
+                                </text>
+                              </g>
+                            );
+                          })}
+                        </svg>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Tab Contents: Category Hubs */}
+                  {activeTab === 'categories' && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {categoriesData.map(cat => {
+                        const connectedStudents = studentData.filter(s => s.categories.includes(cat.id));
+                        const isSelected = selectedCategoryFilter === cat.id;
+
+                        return (
+                          <div
+                            key={cat.id}
+                            className={`border rounded-2xl p-5 transition-all bg-slate-900/40 relative overflow-hidden flex flex-col justify-between ${
+                              isSelected ? 'border-amber-500/50 shadow-lg' : 'border-slate-800/80 hover:border-slate-700/80'
+                            }`}
+                          >
+                            <div className={`absolute top-0 right-0 w-32 h-1 bg-gradient-to-r ${cat.color}`} />
+                            <div>
+                              <div className="flex items-center gap-3 mb-2">
+                                <span className="text-3xl p-1 bg-slate-950 rounded-xl border border-slate-800">{cat.icon}</span>
+                                <div>
+                                  <h3 className="font-bold text-white leading-tight">{cat.name}</h3>
+                                  <span className="text-[10px] text-slate-400 font-medium uppercase">Theme {cat.id} • {connectedStudents.length} Connected</span>
+                                </div>
+                              </div>
+                              <p className="text-xs text-slate-300 mt-1 leading-relaxed mb-4">{cat.description}</p>
+                             
+                              <div className="flex flex-wrap gap-1.5 mb-4">
+                                {connectedStudents.map(student => (
+                                  <button
+                                    key={student.id}
+                                    onClick={() => setSelectedStudent(student)}
+                                    className="bg-slate-950/80 hover:bg-slate-900 text-slate-300 hover:text-white border border-slate-800/80 px-2.5 py-1 rounded-lg text-[10px] flex items-center gap-1.5 transition"
+                                  >
+                                    <span>{student.passionIcon}</span>
+                                    <span>{getFirstNameOnly(student.name)}</span>
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                            <button
+                              onClick={() => setSelectedCategoryFilter(isSelected ? null : cat.id)}
+                              className={`w-full py-1.5 rounded-lg text-xs font-semibold border transition ${
+                                isSelected
+                                  ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+                                  : 'bg-slate-950 text-slate-400 border-slate-800/80 hover:border-slate-700 hover:text-white'
+                              }`}
+                            >
+                              {isSelected ? "Filter Applied" : "Filter by this Theme"}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* Tab Contents: Directory */}
+                  {activeTab === 'directory' && (
+                    <div className="bg-slate-900/20 border border-slate-800/80 rounded-2xl p-4 md:p-5">
+                      <div className="flex items-center justify-between mb-4 border-b border-slate-800 pb-3">
+                        <h3 className="font-bold text-white">Full Cohort Roster</h3>
+                        <span className="text-xs text-slate-400">Sort: Alphabetical</span>
+                      </div>
+
+                      <div className="flex flex-col gap-2.5 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
+                        {filteredStudents.length > 0 ? (
+                          filteredStudents.map(student => {
+                            const isSelected = selectedStudent && selectedStudent.id === student.id;
+                            return (
+                              <div
+                                key={student.id}
+                                onClick={() => setSelectedStudent(student)}
+                                className={`p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
+                                  isSelected ? 'bg-slate-900 border-amber-500/50' : 'bg-slate-900/40 border-slate-800/60 hover:bg-slate-900/80'
+                                }`}
+                              >
+                                <div className="flex items-center gap-3.5">
+                                  <span className="text-2xl p-1.5 bg-slate-950 rounded-xl border border-slate-800/80">{student.passionIcon}</span>
+                                  <div>
+                                    <h4 className="font-semibold text-white text-sm">{getFirstNameOnly(student.name)}</h4>
+                                    <p className="text-xs text-amber-400/90 font-medium truncate max-w-xs">{student.major}</p>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <div className="flex gap-1">
+                                    {student.categories.map(catId => {
+                                      const cat = categoriesData.find(c => c.id === catId);
+                                      return (
+                                        <span key={catId} title={cat?.name} className="text-[10px] p-1 bg-slate-950 rounded-md border border-slate-800">
+                                          {cat?.icon}
+                                        </span>
+                                      );
+                                    })}
+                                  </div>
+                                  <IconArrowRight className="w-4 h-4 text-slate-500" />
+                                </div>
+                              </div>
+                            );
+                          })
+                        ) : (
+                          <div className="text-center py-12">
+                            <p className="text-slate-400 text-sm">No students matched your search criteria.</p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </section>
+
+                {/* Right Inspect Card */}
+                <section className="lg:col-span-3">
+                  {selectedStudent ? (
+                    <div className="bg-gradient-to-b from-slate-900 to-slate-950 border border-amber-500/30 rounded-2xl p-5 shadow-2xl relative overflow-hidden sticky top-24">
+                      <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-400 via-rose-500 to-violet-500" />
+                     
+                      <button
+                        onClick={() => setSelectedStudent(null)}
+                        className="absolute top-4 right-4 p-1.5 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-full text-slate-400 hover:text-white transition"
+                      >
+                        <IconX className="w-3.5 h-3.5" />
+                      </button>
+
+                      <div className="text-center pb-4 border-b border-slate-800/80 mt-2">
+                        <span className="text-5xl block mb-2">{selectedStudent.passionIcon}</span>
+                        <h3 className="font-bold text-white text-lg leading-tight">{getFirstNameOnly(selectedStudent.name)}</h3>
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] bg-slate-950 text-slate-400 inline-block border border-slate-800 mt-1">
+                          {selectedStudent.id === 'aris' ? 'Auditor' : 'SOU Student'}
+                        </span>
+                        <p className="text-xs text-amber-400 mt-2 font-medium">{selectedStudent.major}</p>
+                        <span className="text-[11px] text-slate-400 mt-1 block italic">{selectedStudent.background}</span>
+                      </div>
+
+                      <div className="py-4 space-y-4">
+                        <div>
+                          <h4 className="text-[10px] uppercase tracking-wider text-slate-400 font-bold flex items-center gap-1.5 mb-1.5">
+                            <IconEye className="w-3 h-3 text-amber-400" />
+                            The "Unseen" Passion
+                          </h4>
+                          <p className="text-xs text-slate-200 leading-relaxed bg-slate-950/40 p-2.5 rounded-xl border border-slate-900">
+                            "{selectedStudent.unseenPassion}"
+                          </p>
+                        </div>
+
+                        <div>
+                          <h4 className="text-[10px] uppercase tracking-wider text-slate-400 font-bold flex items-center gap-1.5 mb-1.5">
+                            <IconCompass className="w-3 h-3 text-violet-400" />
+                            The Future Vision
+                          </h4>
+                          <p className="text-xs text-slate-200 leading-relaxed bg-slate-950/40 p-2.5 rounded-xl border border-slate-900">
+                            "{selectedStudent.vision}"
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="bg-slate-900/20 border border-slate-800/80 rounded-2xl p-6 text-center sticky top-24">
+                      <div className="w-12 h-12 bg-slate-950/80 border border-slate-800/80 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <IconUser className="w-5 h-5 text-slate-500" />
+                      </div>
+                      <h3 className="font-semibold text-white text-sm">Inspect Cohort Member</h3>
+                      <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+                        Click any profile star in the constellation or browse through the directory to see their unique backgrounds, unseen passions, and future visions.
+                      </p>
+                    </div>
+                  )}
+                </section>
+              </main>
+
+              {/* WELCOME / MODAL INSIGHTS */}
+              {showWelcomeModal && (
+                <div className="fixed inset-0 bg-slate-950/85 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+                  <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-xl w-full p-6 md:p-8 shadow-2xl relative">
+                    <button
+                      onClick={() => setShowWelcomeModal(false)}
+                      className="absolute top-4 right-4 p-1.5 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-full text-slate-400 hover:text-white transition"
+                    >
+                      <IconX className="w-4 h-4" />
+                    </button>
+
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="p-2 bg-gradient-to-tr from-amber-500 to-rose-500 rounded-xl">
+                        <IconCompass className="w-6 h-6 text-slate-950" />
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-white text-lg">Class Constellation Sociogram</h3>
+                        <span className="text-xs text-amber-400">Honors 301 Fall 2025 Week 1 Artifact</span>
+                      </div>
+                    </div>
+
+                    <p className="text-xs text-slate-300 leading-relaxed mb-4">
+                      Welcome to the cohort! This interactive <strong>Sociogram Map</strong> was built by transforming our Week 1 Moodle icebreaker responses into a beautiful "Connection Network."
+                    </p>
+
+                    <div className="space-y-3 mb-6 bg-slate-950/60 p-4 rounded-2xl border border-slate-800">
+                      <h4 className="text-xs font-bold text-white uppercase tracking-wider">How to explore:</h4>
+                      <ul className="text-xs text-slate-300 space-y-2 list-disc pl-4 leading-relaxed">
+                        <li>
+                          <strong className="text-amber-400">Constellation Map:</strong> Hover over any <strong>category hub</strong> to see everyone who aligned with that motivation, or hover over a <strong>student star</strong> to trace their unique overlaps.
+                        </li>
+                        <li>
+                          <strong className="text-amber-400">Category Filter:</strong> Click any of the 6 theme nodes in the left panel to isolate that cohort group.
+                        </li>
+                        <li>
+                          <strong className="text-amber-400">Deep Inspections:</strong> Click any student node to unlock their declared major, unseen passion (e.g. heirloom seeds, analog synthetics), and future goals.
+                        </li>
+                      </ul>
+                    </div>
+
+                    <button
+                      onClick={() => setShowWelcomeModal(false)}
+                      className="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl shadow-lg text-sm transition"
+                    >
+                      Enter the Constellation
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* FOOTER */}
+              <footer className="border-t border-slate-800/80 bg-slate-950 py-6 mt-12 text-center text-xs text-slate-500">
+                <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <p>© 2025 Southern Oregon University • Honors 301</p>
+                  <div className="flex gap-4">
+                    <span className="hover:text-amber-400 transition cursor-help">ADA Compliant Palette</span>
+                    <span>•</span>
+                    <span className="hover:text-amber-400 transition cursor-help">Class Community Builder</span>
+                  </div>
+                </div>
+              </footer>
+            </div>
+          );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
